@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Haruhi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+    <style>
+        :root {
+            --dark-blue: #0F2B37;
+            --mid-blue: #336377;
+            --text-light: #f0f4f8;
+            --bpm-duration: calc(60 / 86 * 1s);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: black;
+            overflow: hidden;
+        }
+
+        #container {
+            position: fixed;
+            width: 1280px;
+            height: 720px;
+            background: url('bg.png') no-repeat center center;
+            background-size: cover;
+            overflow: hidden;
+        }
+
+        #start-menu {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #ffffff;
+        }
+
+        #start-button {
+            font-family: 'monospace', monospace;
+            font-size: 2.5em;
+            font-weight: 700;
+            padding: 25px 50px;
+            border: 2px solid black;
+            border-radius: 0;
+            background-color: #ffffff;
+            color: black;
+            cursor: pointer;
+            text-shadow: none;
+            transition: all 0.3s ease;
+        }
+
+        #start-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 25px black;
+        }
+
+        #main-content {
+            display: none;
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        #top-header-wrapper,
+        #bottom-footer-wrapper {
+            position: absolute;
+            left: 0;
+            width: 100%;
+            height: 40px;
+            z-index: 50;
+        }
+
+        #top-header-wrapper {
+            top: 0;
+        }
+
+        #bottom-footer-wrapper {
+            bottom: 0;
+        }
+
+        #top-header,
+        #bottom-footer {
+            height: 100%;
+            background: url('pattern.png') repeat-x;
+            background-size: auto 100%;
+        }
+
+        #top-header {
+            animation: scroll-left 8s linear infinite;
+        }
+
+        #bottom-footer {
+            animation: scroll-right 8s linear infinite;
+            transform: scaleY(-1);
+        }
+
+        @keyframes scroll-left {
+            from {
+                background-position: 0 0;
+            }
+
+            to {
+                background-position: -500px 0;
+            }
+        }
+
+        @keyframes scroll-right {
+            from {
+                background-position: 0 0;
+            }
+
+            to {
+                background-position: 500px 0;
+            }
+        }
+
+        #side-image {
+            position: absolute;
+            right: 0;
+            bottom: -50%;
+            height: 85%;
+            z-index: 20;
+        }
+
+        .slide-in {
+            animation: slide-up 1.5s ease-out forwards;
+        }
+
+        @keyframes slide-up {
+            from {
+                bottom: -50%;
+            }
+
+            to {
+                bottom: 0;
+            }
+        }
+
+        .task-box {
+            position: absolute;
+            width: 400px;
+            cursor: default;
+            z-index: 30;
+
+            background-color: rgba(15, 43, 55, 0.9);
+            border: 2px solid var(--mid-blue);
+            padding: 0;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            color: var(--text-light);
+        }
+
+        .task-box-header {
+            height: 30px;
+            background-color: var(--mid-blue);
+            width: 100%;
+            border-radius: 13px 13px 0 0;
+            cursor: move;
+        }
+
+        .task-box-content {
+            padding: 20px;
+        }
+
+        #task1-box {
+            top: 50px;
+            left: 30px;
+        }
+
+        #task2-box {
+            top: 240px;
+            left: 30px;
+        }
+
+        #task3-box {
+            top: 430px;
+            left: 30px;
+        }
+
+
+        .task-box p,
+        .task-box a {
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .task-box a {
+            color: #79c0de;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .task-box a:hover {
+            text-decoration: underline;
+        }
+
+        .task-box input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            border: 1px solid var(--mid-blue);
+            background-color: var(--dark-blue);
+            color: var(--text-light);
+            font-family: 'Quicksand', sans-serif;
+            font-size: 1em;
+        }
+
+        .task-box button {
+            width: 100%;
+            padding: 12px;
+            font-family: 'Quicksand', sans-serif;
+            font-size: 1.1em;
+            font-weight: 700;
+            border: none;
+            border-radius: 10px;
+            background-color: var(--mid-blue);
+            color: var(--text-light);
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .task-box button:hover {
+            transform: scale(1.03);
+            filter: brightness(1.2);
+        }
+
+        .animate-boom {
+            animation: boom var(--bpm-duration) ease-in-out infinite;
+        }
+
+        .slide-in.animate-boom {
+            animation:
+                slide-up 1.5s ease-out forwards,
+                boom var(--bpm-duration) ease-in-out infinite 1.5s;
+        }
+
+        @keyframes boom {
+            0% {
+                scale: 1.05;
+            }
+
+            40% {
+                scale: 1;
+            }
+        }
+
+        .animate-boom-footer {
+            animation: boom-footer var(--bpm-duration) ease-in-out infinite;
+        }
+
+        @keyframes boom-footer {
+            0% {
+                transform: scale(1.05)
+            }
+
+            40% {
+                transform: scale(1)
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="container">
+
+        <div id="start-menu">
+            <button id="start-button">Start</button>
+        </div>
+
+        <div id="main-content">
+
+            <div id="top-header-wrapper">
+                <div id="top-header"></div>
+            </div>
+            <div id="bottom-footer-wrapper">
+                <div id="bottom-footer"></div>
+            </div>
+
+            <img id="side-image" src="haruhi.png" alt="Character Image">
+
+            <div class="task-box" id="task1-box">
+                <div class="task-box-header"></div>
+                <div class="task-box-content">
+                    <p>Input Value</p>
+                    <input type="text" id="text-input" value="Melancholy of Suzumiya Haruhi">
+                    <button id="btn-task1">Alert Value</button>
+                </div>
+            </div>
+
+            <div class="task-box" id="task2-box">
+                <div class="task-box-header"></div>
+                <div class="task-box-content">
+                    <p>Paragraph</p>
+                    <p id="paragraph-content">Join <strong>SOS Bridage Club</strong> right now!! </p>
+                    <button id="btn-task2">Paragraph Content</button>
+                </div>
+            </div>
+
+            <div class="task-box" id="task3-box">
+                <div class="task-box-header"></div>
+                <div class="task-box-content">
+                    <p>Join our CLUB!</p>
+                    <a id="hyperlink" href="https://www.haruhi.tv/" target="_blank">SOS Bridage Link</a>
+                    <button id="btn-task3">Link Url</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        $(document).ready(function () {
+
+            function scaleAndCenter() {
+                const $container = $('#container');
+                const targetWidth = 1280;
+                const targetHeight = 720;
+                const vw = $(window).width();
+                const vh = $(window).height();
+                const scale = Math.min(vw / targetWidth, vh / targetHeight);
+                $container.css({
+                    'transform': `translate(-50%, -50%) scale(${scale})`,
+                    'left': '50%',
+                    'top': '50%'
+                });
+            }
+            $(window).on('resize orientationchange', scaleAndCenter);
+
+            const bgm = new Audio('bgm.mp3');
+            bgm.loop = true;
+
+            const $startButton = $('#start-button');
+            const $startMenu = $('#start-menu');
+            const $mainContent = $('#main-content');
+            const $sideImage = $('#side-image');
+
+            $startButton.on('click', function () {
+                $startMenu.hide();
+                $mainContent.show();
+
+                bgm.play().catch(e => {
+                    console.warn("Audio autoplay was blocked.");
+                });
+
+                $sideImage.addClass('slide-in');
+
+                $('#top-header-wrapper').addClass('animate-boom');
+                $('#bottom-footer-wrapper').addClass('animate-boom');
+                $sideImage.addClass('animate-boom');
+
+                $('#container').addClass('animate-boom-container');
+            });
+
+            $('#btn-task1').on('click', function () {
+                alert($('#text-input').val());
+            });
+            $('#btn-task2').on('click', function () {
+                alert($('#paragraph-content').html());
+            });
+            $('#btn-task3').on('click', function () {
+                alert($('#hyperlink').prop('href'));
+            });
+
+            function initDraggableWindows() {
+                let activeWindow = null;
+                let currentZ = 30;
+                const $container = $('#container');
+
+                // Function to extract the current scale factor from the #container's transform property
+                function getScaleFactor() {
+                    const transform = $container.css('transform');
+                    if (transform && transform !== 'none') {
+                        const matrix = transform.match(/matrix.*\((.+)\)/);
+                        if (matrix && matrix.length > 1) {
+                            const values = matrix[1].split(', ');
+                            return parseFloat(values[0]);
+                        }
+                    }
+                    return 1;
+                }
+
+                $('.task-box-header').on('mousedown', function (e) {
+                    const $header = $(this);
+                    const $box = $header.closest('.task-box');
+
+                    e.preventDefault();
+                    activeWindow = $box[0];
+
+                    currentZ++;
+                    $box.css('z-index', currentZ);
+
+                    const scale = getScaleFactor();
+                    const containerOffset = $container.offset();
+
+                    // Mouse position relative to the container's unscaled top-left corner
+                    const mouseXRelativeToContainer = (e.clientX - containerOffset.left) / scale;
+                    const mouseYRelativeToContainer = (e.clientY - containerOffset.top) / scale;
+
+                    // Offset between the mouse click and the box's current position (relative to container)
+                    const offsetX = mouseXRelativeToContainer - $box.position().left;
+                    const offsetY = mouseYRelativeToContainer - $box.position().top;
+
+                    $(document).on('mousemove', function (moveEvent) {
+                        if (!activeWindow) return;
+
+                        // New mouse position relative to container, accounting for scale
+                        const newMouseXRelativeToContainer = (moveEvent.clientX - containerOffset.left) / scale;
+                        const newMouseYRelativeToContainer = (moveEvent.clientY - containerOffset.top) / scale;
+
+                        // Calculate new box position
+                        const newLeft = newMouseXRelativeToContainer - offsetX;
+                        const newTop = newMouseYRelativeToContainer - offsetY;
+
+                        $(activeWindow).css({
+                            'left': newLeft + 'px',
+                            'top': newTop + 'px'
+                        });
+                    });
+
+                    $(document).on('mouseup', function () {
+                        activeWindow = null;
+                        $(document).off('mousemove mouseup');
+                    });
+                });
+            }
+
+            scaleAndCenter();
+            initDraggableWindows();
+        });
+    </script>
+</body>
+
+</html>
